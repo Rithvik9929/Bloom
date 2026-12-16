@@ -6,6 +6,11 @@ const Store = require("electron-store");
 const ical = require("node-ical");
 const { sendToReminders } = require("./reminders");
 
+// Keep the data folder Bloom has always used ("electron-app"), but show the
+// app as "Bloom" everywhere (the Mac menu bar: About Bloom, Quit Bloom...).
+app.setPath("userData", path.join(app.getPath("appData"), "electron-app"));
+app.setName("Bloom");
+
 const store = new Store();
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
 const isMac = process.platform === "darwin";
