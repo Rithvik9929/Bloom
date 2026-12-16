@@ -1,40 +1,58 @@
 {
   "name": "electron-app",
   "version": "1.0.0",
-  "description": "Happy Birthday Mani!!",
+  "description": "Bloom — a to-do list and calendar, all in one.",
   "author": "Rithvik Sriram",
-  "main": "main.js",
+  "main": "electron/main.js",
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder"
+    "dev": "concurrently -k -n vite,electron -c magenta,cyan \"vite\" \"wait-on tcp:127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
+    "build": "vite build",
+    "start": "vite build && electron .",
+    "dist": "vite build && electron-builder",
+    "build:mac": "vite build && electron-builder --mac",
+    "build:win": "vite build && electron-builder --win"
   },
   "dependencies": {
-    "@fullcalendar/core": "^6.1.20",
-    "@fullcalendar/daygrid": "^6.1.20",
     "electron-store": "^8.2.0",
-    "node-ical": "^0.25.5",
-    "store": "^2.0.12"
+    "node-ical": "^0.25.5"
   },
   "devDependencies": {
+    "@fontsource/the-girl-next-door": "^5.3.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "date-fns": "^4.4.0",
     "electron": "^35.0.0",
-    "electron-builder": "^26.8.1"
+    "electron-builder": "^26.15.2",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.4",
+    "wait-on": "^9.5.1",
+    "zustand": "^5.1.0"
   },
   "build": {
     "appId": "com.bloom.app",
     "productName": "Bloom",
+    "files": [
+      "electron/**/*",
+      "out/renderer/**/*",
+      "public/bloom-logo.png",
+      "package.json"
+    ],
     "mac": {
-      "target": {
-        "target": "dmg",
-        "arch": ["universal"]
-      },
-      "category": "public.app-category.utilities",
-      "entitlements": "entitlements.mac.plist",
-      "entitlementsInherit": "entitlements.mac.plist",
-      "hardenedRuntime": true
+      "target": "dmg",
+      "category": "public.app-category.productivity",
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "Bloom sends your to-dos to Apple Reminders when you ask it to.",
+        "NSRemindersUsageDescription": "Bloom sends your to-dos to Apple Reminders when you ask it to."
+      }
+    },
+    "win": {
+      "target": "nsis"
     },
     "directories": {
       "output": "dist"
-    },
-    "publish": null
+    }
   }
 }

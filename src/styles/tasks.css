@@ -1,0 +1,649 @@
+/* ==========================================================================
+   To-do panel
+   ========================================================================== */
+.tp {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The big "Add To-do Item" pill and its open state */
+.addbar {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 3px solid var(--berry-deep);
+}
+.add-big {
+  width: 100%;
+  height: 60px;
+  border-radius: 35px;
+  font-size: 32px;
+  color: var(--berry);
+  background: var(--white);
+  box-shadow: 0 5px 0 var(--berry-deep);
+  transition: background-color 0.3s, color 0.3s;
+}
+.add-big:hover {
+  color: var(--white);
+  background: var(--berry-deep);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+}
+.add-open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 60px;
+  padding: 0 8px 0 22px;
+  border-radius: 35px;
+  background: var(--white);
+  box-shadow: 0 5px 0 var(--berry-deep);
+}
+.add-open input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 23px;
+  color: var(--ink);
+}
+.add-open input::placeholder {
+  color: var(--cotton);
+}
+.add-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--peony);
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.add-icon:hover {
+  background: var(--petal);
+  color: var(--berry);
+}
+.add-go {
+  color: var(--white);
+  background: var(--berry);
+  border: 2.5px solid var(--white);
+  box-shadow: 0 0 0 2px var(--berry);
+}
+.add-go:hover {
+  background: var(--berry-deep);
+  color: var(--white);
+}
+.add-hints {
+  overflow: hidden;
+}
+.add-hints-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 6px 0;
+  min-height: 34px;
+}
+.add-tip {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 16px;
+}
+.add-token {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 20px;
+  font-size: 15px;
+  color: var(--berry);
+  background: var(--white);
+  border: 2px solid var(--white);
+}
+
+.tp-tabs {
+  margin-bottom: 10px;
+}
+
+/* Label filter chips */
+.label-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.label-scroll {
+  flex: 1;
+  min-width: 0; /* lets the strip scroll instead of pushing past the panel */
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 3px 2px 5px;
+}
+/* Fade whichever end has more labels hidden past it */
+.label-scroll.fade-end {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent);
+}
+.label-scroll.fade-start {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 34px);
+  mask-image: linear-gradient(to right, transparent, #000 34px);
+}
+.label-scroll.fade-start.fade-end {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 34px, #000 calc(100% - 34px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 34px, #000 calc(100% - 34px), transparent);
+}
+.label-chip {
+  flex-shrink: 0;
+  --c: var(--white);
+  --t: var(--berry);
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 20px;
+  font-size: 16px;
+  white-space: nowrap;
+  color: var(--white);
+  border: 2.5px solid rgba(255, 255, 255, 0.7);
+  transition: background 0.2s, color 0.2s, transform 0.2s, border-color 0.2s;
+}
+.label-chip:hover {
+  transform: scale(1.06) rotate(-1.5deg);
+  border-color: var(--white);
+}
+.label-chip.is-active {
+  background: var(--c);
+  color: var(--t);
+  border-color: var(--white);
+  box-shadow: 0 3px 0 var(--berry-deep);
+}
+.label-chip:first-child.is-active {
+  --c: var(--white);
+  --t: var(--berry);
+}
+.text-btn.on-berry {
+  color: var(--white);
+}
+.text-btn.on-berry:hover {
+  color: var(--berry);
+}
+
+/* The list paper: faint ruled notebook lines */
+.tp-list {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 12px 20px;
+  background-color: var(--petal);
+  background-image: repeating-linear-gradient(transparent 0 33px, rgba(220, 166, 178, 0.35) 33px 35px);
+  background-attachment: local;
+}
+.tp-group {
+  margin-bottom: 8px;
+}
+.tp-group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 6px 6px;
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--berry);
+}
+.tp-group-title .count {
+  font-size: 15px;
+  color: var(--cotton);
+}
+.tp-group-title.is-late {
+  color: var(--danger);
+}
+.tp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+/* A to-do card: label colour, white rim, handwriting */
+.task-wrap {
+  overflow: hidden;
+  margin: 0 -8px;
+  padding: 0 8px;
+}
+.task-bounce {
+  margin: 4px 0 6px;
+}
+.task {
+  --c: var(--peony);
+  --t: var(--white);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 64px;
+  padding: 11px 10px 11px 13px;
+  border-radius: 14px;
+  background: var(--c);
+  border: 3px solid var(--white);
+  color: var(--t);
+  box-shadow: 0 4px 0 rgba(158, 72, 102, 0.28);
+  transition: opacity 0.2s, box-shadow 0.2s;
+}
+.task:hover {
+  box-shadow: 0 6px 0 rgba(158, 72, 102, 0.3);
+}
+.task.is-dragging {
+  opacity: 0.45;
+}
+.task .check {
+  margin-top: 1px;
+}
+.task-body {
+  flex: 1;
+  min-width: 0;
+}
+.task-title {
+  font-size: 20px;
+  line-height: 1.2;
+  word-break: break-word;
+}
+.task-title span {
+  position: relative;
+  display: inline;
+}
+/* the original strike: a white line that overshoots then settles */
+.task-title span::after {
+  content: "";
+  position: absolute;
+  left: -4%;
+  top: 55%;
+  height: 3px;
+  width: 108%;
+  background: var(--t);
+  border-radius: 4px;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+}
+.task.is-done .task-title span::after {
+  animation: strike 0.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes strike {
+  0% {
+    transform: translateY(-50%) scaleX(0);
+  }
+  75% {
+    transform: translateY(-50%) scaleX(1.15);
+  }
+  100% {
+    transform: translateY(-50%) scaleX(1.05);
+  }
+}
+.task.is-done .task-title {
+  opacity: 0.85;
+}
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+.meta {
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 14px;
+  background: rgba(255, 255, 255, 0.28);
+  color: var(--t);
+}
+.meta.prio {
+  background: var(--white);
+  color: var(--danger);
+  letter-spacing: 1px;
+}
+.meta.is-late {
+  background: var(--white);
+  color: var(--danger);
+}
+.task-x {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--t);
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s, transform 0.2s;
+}
+.task:hover .task-x {
+  opacity: 0.85;
+}
+.task-x:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: rotate(90deg);
+}
+
+/* Empty state */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 50px 20px;
+}
+.empty-bubble {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--peony);
+  border: 4px solid var(--white);
+  box-shadow: 0 4px 0 rgba(158, 72, 102, 0.3);
+}
+.empty-bubble img {
+  width: 54px;
+}
+.empty p {
+  margin: 14px 0 0;
+  font-size: 21px;
+  color: var(--berry);
+}
+
+/* ==========================================================================
+   Label manager popover
+   ========================================================================== */
+.lm {
+  width: 290px;
+}
+.lm-empty {
+  margin: 0 8px 4px;
+  color: var(--cotton);
+}
+.lm-row {
+  overflow: hidden;
+}
+.lm-line,
+.lm-new {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 2px 3px 6px;
+}
+.lm-line .swatch,
+.lm-new .swatch {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.lm-name {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  border: 0;
+  border-radius: 14px;
+  padding: 0 10px;
+  font-size: 17px;
+  color: var(--ink);
+  background: transparent;
+  outline: none;
+  transition: background 0.15s;
+}
+.lm-name:hover,
+.lm-name:focus {
+  background: var(--petal);
+}
+.lm-x {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--cotton);
+  transition: color 0.15s, background 0.15s;
+}
+.lm-x:hover {
+  color: var(--danger);
+  background: var(--petal);
+}
+.lm-palette {
+  padding: 6px 6px 8px 36px;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Task editor (the "Create To-do Item" window)
+   ========================================================================== */
+.te-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.te-top .check {
+  margin-top: 13px;
+}
+.te-title {
+  flex: 1;
+  min-height: 56px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 28px;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: var(--white);
+  font-size: 26px;
+  line-height: 1.25;
+  color: var(--ink);
+  box-shadow: 0 4px 0 rgba(158, 72, 102, 0.3);
+}
+.te-title.is-done {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  color: var(--cotton);
+}
+.te-notes {
+  display: block;
+  width: calc(100% - 44px);
+  min-height: 46px;
+  margin: 12px 0 16px 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 20px;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: var(--petal);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.te-row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 0;
+  border-top: 2px dashed rgba(255, 255, 255, 0.65);
+}
+.te-row-label {
+  font-size: 21px;
+  color: var(--white);
+  text-shadow: 0 2px 0 rgba(158, 72, 102, 0.3);
+}
+.te-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.field-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 20px;
+  font-size: 16px;
+  color: var(--peony);
+  background: var(--white);
+  box-shadow: 0 3px 0 rgba(158, 72, 102, 0.3);
+  transition: background 0.2s, color 0.2s;
+}
+.field-pill:hover {
+  color: var(--berry);
+}
+.field-pill.is-active {
+  color: var(--white);
+  background: var(--berry);
+  box-shadow: 0 3px 0 var(--berry-deep);
+}
+.field-pill .muted,
+.muted {
+  color: var(--cotton);
+}
+.field-pill.is-active .muted {
+  color: var(--white);
+}
+.te-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+  color: var(--white);
+}
+.te-mini-x {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--white);
+  transition: background 0.15s;
+}
+.te-mini-x:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+.te-label {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 20px;
+  font-size: 16px;
+  border: 3px solid var(--white);
+  opacity: 0.8;
+  transition: opacity 0.2s, box-shadow 0.2s;
+}
+.te-label:hover {
+  opacity: 1;
+}
+.te-label.is-active {
+  opacity: 1;
+  box-shadow: 0 0 0 3px var(--berry);
+}
+.te-created {
+  font-size: 16px;
+  color: var(--white);
+}
+
+/* Steps (subtasks) on a white card */
+.st-card {
+  margin-top: 14px;
+  padding: 12px 14px 6px;
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 4px 0 rgba(158, 72, 102, 0.3);
+}
+.st-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 21px;
+  color: var(--berry);
+  margin-bottom: 6px;
+}
+.st-count {
+  font-size: 15px;
+  color: var(--cotton);
+}
+.st-bar {
+  height: 8px;
+  border-radius: 10px;
+  background: var(--petal);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.st-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+  background: repeating-linear-gradient(45deg, var(--peony) 0 6px, var(--berry) 6px 12px);
+}
+.st-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.st-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  background: var(--white);
+}
+.st-grip {
+  width: 14px;
+  font-size: 13px;
+  letter-spacing: -3px;
+  color: var(--cotton);
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.15s;
+  touch-action: none;
+}
+.st-item:hover .st-grip {
+  opacity: 1;
+}
+.st-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 17px;
+  color: var(--ink);
+}
+.st-item.is-done .st-input {
+  color: var(--cotton);
+  text-decoration: line-through;
+}
+.st-remove {
+  color: var(--cotton);
+  opacity: 0;
+}
+.st-item:hover .st-remove {
+  opacity: 1;
+}
+.st-remove:hover {
+  background: var(--petal);
+  color: var(--danger);
+}
+.st-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding-left: 22px;
+  color: var(--peony);
+}
+.st-add input {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 17px;
+  color: var(--ink);
+}

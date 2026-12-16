@@ -1,0 +1,731 @@
+/* ==========================================================================
+   Bloom — a pink café.
+   Palette: Berry Blush, Peony Kiss, Sweet Macaron, Rose Petal, Cotton Candy.
+   One handwriting font, chunky frames, white pill buttons, solid shadows.
+   ========================================================================== */
+:root {
+  --berry: #b65a7a;
+  --berry-deep: #9e4866;
+  --ink: #8a3d5a;
+  --peony: #e0869d;
+  --macaron: #f5b4c6;
+  --petal: #fadde6;
+  --cotton: #dca6b2;
+  --cream: #fff7f9;
+  --white: #ffffff;
+  --danger: #d9485f;
+
+  --hand: "The Girl Next Door", cursive;
+
+  /* solid "pressed paper" shadows instead of soft blurry ones */
+  --lift: 0 4px 0 var(--berry-deep);
+  --lift-soft: 0 4px 0 rgba(158, 72, 102, 0.35);
+
+  --cursor: url("../assets/cursor.png"), auto;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--hand);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--ink);
+  user-select: none;
+  overflow: hidden;
+  cursor: var(--cursor);
+  /* café tablecloth gingham */
+  background-color: var(--macaron);
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.28) 50%, transparent 50%),
+    linear-gradient(rgba(255, 255, 255, 0.28) 50%, transparent 50%);
+  background-size: 34px 34px;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: var(--hand);
+  font-weight: 600;
+  color: inherit;
+}
+button,
+[role="button"],
+a {
+  cursor: var(--cursor);
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+input,
+textarea {
+  user-select: text;
+}
+:focus-visible {
+  outline: 3px dashed var(--peony);
+  outline-offset: 2px;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+::selection {
+  background: var(--macaron);
+}
+/* Bloom hides scrollbars, like the original */
+* {
+  scrollbar-width: none;
+}
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   Layout — the original two columns
+   ========================================================================== */
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(330px, 4fr) 11fr;
+  gap: 16px;
+  padding: 0 16px 16px;
+}
+.col {
+  display: grid;
+  grid-template-rows: 78px 1fr;
+  min-height: 0;
+  min-width: 0;
+}
+.drag {
+  -webkit-app-region: drag;
+}
+.drag button,
+.drag img,
+.drag .no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 22px;
+  color: var(--white);
+}
+.brand-name {
+  font-size: 52px;
+  line-height: 1;
+  text-shadow: 0 3px 0 rgba(158, 72, 102, 0.35);
+}
+.brand-logo {
+  width: 50px;
+  height: 50px;
+  filter: drop-shadow(0 3px 0 rgba(158, 72, 102, 0.35));
+}
+
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding-right: 2px;
+}
+.signature {
+  color: var(--white);
+  font-size: 19px;
+  margin-right: 6px;
+  text-shadow: 0 2px 0 rgba(158, 72, 102, 0.3);
+}
+.img-btn {
+  width: 38px;
+  height: 38px;
+  display: block;
+  cursor: var(--cursor);
+  transition: transform 0.2s, filter 0.2s;
+}
+.img-btn:hover {
+  transform: scale(1.06);
+}
+.img-btn:active {
+  transform: translateY(2px);
+  filter: drop-shadow(0 0 0 2px rgba(148, 73, 87, 0.4));
+}
+/* the sound toggle, drawn to match the PNG buttons */
+.sound-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: var(--white);
+  border: 2.5px solid var(--macaron);
+  color: var(--peony);
+  transition: transform 0.2s;
+}
+.sound-btn:hover {
+  transform: scale(1.06);
+}
+.sound-btn:active {
+  transform: translateY(2px);
+}
+.sound-btn.is-off::after {
+  content: "";
+  position: absolute;
+  width: 30px;
+  height: 2.5px;
+  background: var(--peony);
+  transform: rotate(-45deg);
+  border-radius: 2px;
+}
+
+/* ==========================================================================
+   Panels — berry frames with a stitched seam
+   ========================================================================== */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: 16px;
+  background: var(--berry);
+  border-radius: 35px;
+  box-shadow: 0 6px 0 var(--berry-deep);
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 2px dashed rgba(255, 255, 255, 0.45);
+  border-radius: 30px;
+  pointer-events: none;
+}
+.panel > * {
+  position: relative;
+}
+
+/* The light inner "paper" card */
+.paper {
+  background: var(--petal);
+  border-radius: 25px;
+  min-height: 0;
+}
+
+/* Lace / scalloped edge used on headers */
+.scallop {
+  height: 12px;
+  background: radial-gradient(circle at 50% 0, var(--white) 6px, transparent 6.5px) 0 0 / 16px 12px repeat-x;
+}
+
+/* ==========================================================================
+   Buttons — white pills that go berry on hover (the original Bloom button)
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 35px;
+  font-size: 18px;
+  white-space: nowrap;
+  color: var(--peony);
+  background: var(--white);
+  box-shadow: var(--lift-soft);
+  transition: background-color 0.3s, color 0.3s, transform 0.25s, box-shadow 0.1s;
+}
+.btn:hover {
+  color: var(--white);
+  background: var(--berry);
+  transform: scale(1.05);
+}
+.btn:active {
+  transform: translateY(3px) scale(1.02);
+  box-shadow: 0 1px 0 rgba(158, 72, 102, 0.35);
+}
+.btn:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+/* dark berry button with a white rim (the calendar's "today", ‹ ›) */
+.btn-dark {
+  color: var(--white);
+  background: var(--berry);
+  border: 2.5px solid var(--white);
+  box-shadow: var(--lift);
+}
+.btn-dark:hover {
+  background: var(--berry-deep);
+}
+/* outlined (the original "Load" button) */
+.btn-line {
+  color: var(--berry);
+  background: var(--white);
+  border: 3px solid var(--berry);
+  box-shadow: none;
+}
+.btn-line:hover {
+  color: var(--white);
+  background: var(--berry);
+  border-color: var(--white);
+}
+.btn-danger {
+  color: var(--danger);
+}
+.btn-danger:hover {
+  background: var(--danger);
+}
+.btn-sm {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+.btn-round {
+  width: 38px;
+  padding: 0;
+}
+
+.text-btn {
+  color: var(--ink);
+  font-size: 15px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  transition: background 0.2s, color 0.2s;
+}
+.text-btn:hover {
+  background: var(--white);
+  color: var(--berry);
+}
+
+/* little hand-drawn glyphs */
+.glyph {
+  display: block;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Inputs: white, round, handwriting */
+.field {
+  width: 100%;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 25px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 18px;
+  outline: none;
+  transition: box-shadow 0.15s;
+}
+.field::placeholder,
+textarea::placeholder {
+  color: var(--cotton);
+}
+.field:focus {
+  box-shadow: 0 0 0 3px var(--peony);
+}
+
+/* ==========================================================================
+   Tabs with a sliding white pill
+   ========================================================================== */
+.tabs {
+  display: flex;
+  gap: 2px;
+}
+.tab {
+  position: relative;
+  flex: 1;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 20px;
+  font-size: 17px;
+  color: var(--white);
+  transition: color 0.25s;
+  white-space: nowrap;
+}
+.tab.is-active {
+  color: var(--berry);
+}
+.tab-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: 0 3px 0 rgba(158, 72, 102, 0.45);
+}
+.tab-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tab-count {
+  font-size: 13px;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--peony);
+  color: var(--white);
+}
+/* tabs sitting on the light paper */
+.tabs.on-paper .tab {
+  color: var(--ink);
+}
+.tabs.on-paper .tab.is-active {
+  color: var(--white);
+}
+.tabs.on-paper .tab-pill {
+  background: var(--berry);
+  box-shadow: 0 3px 0 var(--berry-deep);
+}
+
+/* ==========================================================================
+   Checkbox
+   ========================================================================== */
+.check {
+  --c: var(--white);
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2.5px solid var(--c);
+  background: transparent;
+}
+.check-fill {
+  position: absolute;
+  inset: -2.5px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.check-mark {
+  position: relative;
+  width: 78%;
+  height: 78%;
+}
+.check-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  pointer-events: none;
+  color: var(--burst, var(--peony));
+}
+.check.square,
+.check.square .check-fill {
+  border-radius: 6px;
+}
+
+/* Toggle switch */
+.switch {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 20px;
+  background: var(--cotton);
+  border: 2px solid var(--white);
+  flex-shrink: 0;
+  transition: background 0.25s;
+}
+.switch.on {
+  background: var(--c, var(--berry));
+}
+.switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--white);
+}
+
+/* Colour swatches */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 3px solid var(--white);
+  transition: transform 0.2s;
+}
+.swatch:hover {
+  transform: scale(1.15) rotate(-6deg);
+}
+.swatch.is-selected {
+  box-shadow: 0 0 0 2.5px var(--c);
+  transform: scale(1.1);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 2px solid var(--white);
+  flex-shrink: 0;
+}
+
+/* Squiggle underline under section titles */
+.squiggle {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.squiggle svg {
+  width: 100%;
+  height: 6px;
+  margin-top: -2px;
+}
+
+/* ==========================================================================
+   Modal — the original "Create To-do Item" window, now inside the app
+   ========================================================================== */
+.modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 36px;
+}
+.modal-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(138, 61, 90, 0.35);
+}
+.modal-card {
+  position: relative;
+  max-width: 100%;
+  max-height: calc(100vh - 72px);
+  display: flex;
+  flex-direction: column;
+  background: var(--macaron);
+  border: 4px solid var(--white);
+  border-radius: 32px;
+  box-shadow: 0 8px 0 rgba(158, 72, 102, 0.45);
+  overflow: hidden;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 6px 26px;
+}
+.modal-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 32px;
+  color: var(--white);
+  text-shadow: 0 2px 0 rgba(158, 72, 102, 0.35);
+}
+.modal-body {
+  padding: 8px 26px 18px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.modal-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px 18px;
+}
+.modal-foot .spacer {
+  flex: 1;
+}
+
+/* ==========================================================================
+   Popover — a little white card with a berry rim
+   ========================================================================== */
+.popover {
+  position: fixed;
+  z-index: 80;
+  min-width: 200px;
+  padding: 10px;
+  background: var(--white);
+  border: 3px solid var(--berry);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 rgba(158, 72, 102, 0.35);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 14px;
+  text-align: left;
+  font-size: 16px;
+  color: var(--ink);
+  transition: background 0.15s, color 0.15s;
+}
+.menu-item:hover,
+.menu-item.is-active {
+  background: var(--petal);
+}
+.menu-item .hint {
+  margin-left: auto;
+  color: var(--cotton);
+  font-size: 14px;
+}
+.menu-title {
+  padding: 2px 8px 6px;
+  font-size: 20px;
+  color: var(--berry);
+}
+.menu-sep {
+  height: 0;
+  border-top: 2px dashed var(--petal);
+  margin: 8px 2px;
+}
+
+/* Mini date picker */
+.dp {
+  width: 270px;
+}
+.dp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 8px 8px;
+}
+.dp-title {
+  font-size: 20px;
+  color: var(--berry);
+}
+.dp-nav {
+  display: flex;
+  gap: 4px;
+}
+.dp-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.dp-dow {
+  text-align: center;
+  font-size: 14px;
+  color: var(--cotton);
+}
+.dp-day {
+  height: 32px;
+  border-radius: 10px;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--petal);
+  border: 2px solid var(--white);
+  transition: background 0.15s, transform 0.15s;
+}
+.dp-day:hover {
+  transform: scale(1.08);
+  background: var(--macaron);
+}
+.dp-day.is-outside {
+  background: transparent;
+  color: var(--cotton);
+}
+.dp-day.is-today {
+  border-color: var(--peony);
+}
+.dp-day.is-selected {
+  background: var(--berry);
+  color: var(--white);
+}
+.time-list {
+  width: 150px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+/* ==========================================================================
+   Toasts — sticky notes
+   ========================================================================== */
+.toasts {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 520px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 14px;
+  background: var(--petal);
+  border: 3px solid var(--white);
+  color: var(--ink);
+  font-size: 18px;
+  box-shadow: 0 5px 0 rgba(158, 72, 102, 0.4);
+}
+.toast::before {
+  /* washi tape */
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 64px;
+  height: 18px;
+  margin-left: -32px;
+  background: repeating-linear-gradient(45deg, rgba(224, 134, 157, 0.75) 0 6px, rgba(255, 255, 255, 0.75) 6px 12px);
+  transform: rotate(-3deg);
+}
+
+/* Loading */
+.splash {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.splash img {
+  width: 70px;
+  animation: spin 2.4s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash img {
+    animation: none;
+  }
+}
